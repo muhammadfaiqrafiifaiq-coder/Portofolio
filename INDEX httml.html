@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Melodia - Platform musik terbaik untuk pecinta musik. Temukan konser, event, dan pengalaman musik terbaik.">
+  <meta name="keywords" content="musik, konser, event musik, tiket konser, musik indonesia">
+  <title>Melodia - Music Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&amp;family=Playfair+Display:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Outfit', sans-serif;
+    }
+    .font-display {
+      font-family: 'Playfair Display', serif;
+    }
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-secondary: #13131a;
+      --text-primary: #ffffff;
+      --accent-primary: #8b5cf6;
+      --accent-secondary: #ec4899;
+    }
+    .light-mode {
+      --bg-primary: #fafafa;
+      --bg-secondary: #ffffff;
+      --text-primary: #1a1a2e;
+      --accent-primary: #7c3aed;
+      --accent-secondary: #db2777;
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .gradient-bg {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .light-mode .glass {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    .card-hover {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-hover:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 25px 50px -12px rgba(139, 92, 246, 0.25);
+    }
+    .parallax-bg {
+      background-attachment: fixed;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: cover;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+      50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+    }
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(50px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-slide-up { animation: slide-up 0.8s ease-out forwards; }
+    .animate-fade-in { animation: fade-in 1s ease-out forwards; }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    .music-wave {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 30px;
+    }
+    .music-wave span {
+      width: 4px;
+      background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary));
+      border-radius: 2px;
+      animation: wave 1s ease-in-out infinite;
+    }
+    .music-wave span:nth-child(1) { animation-delay: 0s; height: 60%; }
+    .music-wave span:nth-child(2) { animation-delay: 0.1s; height: 80%; }
+    .music-wave span:nth-child(3) { animation-delay: 0.2s; height: 100%; }
+    .music-wave span:nth-child(4) { animation-delay: 0.3s; height: 70%; }
+    .music-wave span:nth-child(5) { animation-delay: 0.4s; height: 90%; }
+    @keyframes wave {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(0.5); }
+    }
+    .counter-number {
+      font-variant-numeric: tabular-nums;
+    }
+    input, textarea, select {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="background: var(--bg-primary); color: var(--text-primary);">
+  <div id="app" class="h-full overflow-auto scrollbar-hide"><!-- Navbar -->
+   <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16 lg:h-20"><!-- Logo -->
+      <div class="flex items-center gap-3">
+       <div class="music-wave"><span></span><span></span><span></span><span></span><span></span>
+       </div><span id="site-title" class="text-xl lg:text-2xl font-bold gradient-text font-display">Melodia</span>
+      </div><!-- Desktop Nav -->
+      <div class="hidden lg:flex items-center gap-8"><a href="#home" class="nav-link hover:text-purple-400 transition-colors">Beranda</a> <a href="#concerts" class="nav-link hover:text-purple-400 transition-colors">Konser</a> <a href="#gallery" class="nav-link hover:text-purple-400 transition-colors">Galeri</a> <a href="#events" class="nav-link hover:text-purple-400 transition-colors">Event</a> <a href="#blog" class="nav-link hover:text-purple-400 transition-colors">Blog</a> <a href="#contact" class="nav-link hover:text-purple-400 transition-colors">Kontak</a>
+      </div><!-- Right Controls -->
+      <div class="flex items-center gap-3"><!-- Search Toggle --> <button onclick="toggleSearch()" class="p-2 rounded-full hover:bg-white/10 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg></button> <!-- Language Switcher --> <select id="lang-switch" onchange="switchLanguage(this.value)" class="bg-transparent border border-white/20 rounded-lg px-2 py-1 text-sm cursor-pointer"> <option value="id">🇮🇩 ID</option> <option value="en">🇬🇧 EN</option> </select> <!-- Dark/Light Mode --> <button onclick="toggleTheme()" id="theme-toggle" class="p-2 rounded-full hover:bg-white/10 transition-colors">
+        <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+        <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg></button> <!-- Mobile Menu --> <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-full hover:bg-white/10 transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg></button>
+      </div>
+     </div>
+    </div><!-- Search Bar -->
+    <div id="search-bar" class="hidden px-4 pb-4">
+     <div class="max-w-2xl mx-auto relative"><input type="text" id="search-input" placeholder="Cari konser, artis, event..." class="w-full px-5 py-3 rounded-full pl-12">
+      <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 opacity-50" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+     </div>
+    </div><!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden px-4 pb-4">
+     <div class="flex flex-col gap-2"><a href="#home" class="px-4 py-2 rounded-lg hover:bg-white/10 transition-colors">Beranda</a> <a href="#concerts" class="px-4 py-2 rounded-lg hover:bg-white/10 transition-colors">Konser</a> <a href="#gallery" class="px-4 py-2 rounded-lg hover:bg-white/10 transition-colors">Galeri</a> <a href="#events" class="px-4 py-2 rounded-lg hover:bg-white/10 transition-colors">Event</a> <a href="#blog" class="px-4 py-2 rounded-lg hover:bg-white/10 transition-colors">Blog</a> <a href="#contact" class="px-4 py-2 rounded-lg hover:bg-white/10 transition-colors">Kontak</a>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <section id="home" class="relative min-h-screen flex items-center overflow-hidden pt-20"><!-- Animated Background -->
+    <div class="absolute inset-0">
+     <div class="absolute inset-0 bg-gradient-to-br from-purple-900/30 via-transparent to-pink-900/30"></div>
+     <div class="absolute top-20 left-10 w-72 h-72 bg-purple-500/20 rounded-full blur-3xl animate-float"></div>
+     <div class="absolute bottom-20 right-10 w-96 h-96 bg-pink-500/20 rounded-full blur-3xl animate-float" style="animation-delay: 2s;"></div>
+     <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-violet-500/10 rounded-full blur-3xl"></div><!-- Music Notes Floating -->
+     <div class="absolute top-1/4 left-1/4 text-6xl opacity-10 animate-float">
+      🎵
+     </div>
+     <div class="absolute top-1/3 right-1/4 text-4xl opacity-10 animate-float" style="animation-delay: 1s;">
+      🎶
+     </div>
+     <div class="absolute bottom-1/4 left-1/3 text-5xl opacity-10 animate-float" style="animation-delay: 2s;">
+      🎧
+     </div>
+    </div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+     <div class="grid lg:grid-cols-2 gap-12 items-center">
+      <div class="text-center lg:text-left opacity-0 animate-slide-up">
+       <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6"><span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> <span class="text-sm" data-lang-id="Live Streaming Tersedia" data-lang-en="Live Streaming Available">Live Streaming Tersedia</span>
+       </div>
+       <h1 id="hero-title" class="text-4xl sm:text-5xl lg:text-7xl font-bold font-display leading-tight mb-6"><span class="gradient-text">Rasakan Musik</span><br><span>Dengan Cara Baru</span></h1>
+       <p id="hero-subtitle" class="text-lg sm:text-xl opacity-70 mb-8 max-w-xl mx-auto lg:mx-0" data-lang-id="Temukan konser terbaik, event musik eksklusif, dan pengalaman tak terlupakan bersama artis favoritmu." data-lang-en="Discover the best concerts, exclusive music events, and unforgettable experiences with your favorite artists.">Temukan konser terbaik, event musik eksklusif, dan pengalaman tak terlupakan bersama artis favoritmu.</p>
+       <div class="flex flex-wrap gap-4 justify-center lg:justify-start"><button onclick="scrollToSection('concerts')" class="gradient-bg px-8 py-4 rounded-full font-semibold hover:opacity-90 transition-opacity animate-pulse-glow"> <span data-lang-id="Jelajahi Konser" data-lang-en="Explore Concerts">Jelajahi Konser</span> → </button> <button onclick="openVirtualTour()" class="glass px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-colors flex items-center gap-2">
+         <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M8 5v14l11-7z" />
+         </svg><span data-lang-id="Virtual Tour" data-lang-en="Virtual Tour">Virtual Tour</span> </button>
+       </div>
+      </div><!-- Hero Visual -->
+      <div class="relative opacity-0 animate-slide-up delay-200">
+       <div class="relative w-full max-w-lg mx-auto">
+        <div class="absolute inset-0 gradient-bg rounded-3xl blur-2xl opacity-30 animate-pulse"></div>
+        <div class="relative glass rounded-3xl p-8 overflow-hidden"><!-- Now Playing Card -->
+         <div class="text-center">
+          <div class="w-48 h-48 mx-auto mb-6 rounded-2xl gradient-bg p-1">
+           <div class="w-full h-full rounded-2xl bg-gray-900 flex items-center justify-center text-8xl">
+            🎸
+           </div>
+          </div>
+          <h3 class="text-xl font-bold mb-1">Summer Vibes</h3>
+          <p class="opacity-60 mb-4">Various Artists</p><!-- Progress Bar -->
+          <div class="w-full h-1 bg-white/20 rounded-full mb-4 overflow-hidden">
+           <div class="h-full gradient-bg rounded-full" style="width: 45%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-sm opacity-60 mb-6"><span>2:34</span> <span>5:21</span>
+          </div><!-- Controls -->
+          <div class="flex items-center justify-center gap-6"><button class="p-2 hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+            </svg></button> <button class="p-4 gradient-bg rounded-full hover:scale-110 transition-transform">
+            <svg class="w-8 h-8" fill="currentColor" viewbox="0 0 24 24"><path d="M8 5v14l11-7z" />
+            </svg></button> <button class="p-2 hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="currentColor" viewbox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+            </svg></button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Scroll Indicator -->
+    <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+     <div class="w-6 h-10 border-2 border-white/30 rounded-full flex justify-center pt-2">
+      <div class="w-1.5 h-3 bg-white/50 rounded-full"></div>
+     </div>
+    </div>
+   </section><!-- Stats Counter Section -->
+   <section class="py-16 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-r from-purple-900/50 to-pink-900/50"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+      <div class="text-center opacity-0 animate-slide-up" data-animate>
+       <div class="text-4xl sm:text-5xl font-bold gradient-text counter-number" data-count="500">
+        0
+       </div>
+       <div class="text-sm sm:text-base opacity-70 mt-2" data-lang-id="Konser Diselenggarakan" data-lang-en="Concerts Held">
+        Konser Diselenggarakan
+       </div>
+      </div>
+      <div class="text-center opacity-0 animate-slide-up delay-100" data-animate>
+       <div class="text-4xl sm:text-5xl font-bold gradient-text counter-number" data-count="1000">
+        0
+       </div>
+       <div class="text-sm sm:text-base opacity-70 mt-2" data-lang-id="Artis Tergabung" data-lang-en="Artists Joined">
+        Artis Tergabung
+       </div>
+      </div>
+      <div class="text-center opacity-0 animate-slide-up delay-200" data-animate>
+       <div class="text-4xl sm:text-5xl font-bold gradient-text counter-number" data-count="50000">
+        0
+       </div>
+       <div class="text-sm sm:text-base opacity-70 mt-2" data-lang-id="Pengguna Aktif" data-lang-en="Active Users">
+        Pengguna Aktif
+       </div>
+      </div>
+      <div class="text-center opacity-0 animate-slide-up delay-300" data-animate>
+       <div class="text-4xl sm:text-5xl font-bold gradient-text counter-number" data-count="99">
+        0
+       </div>
+       <div class="text-sm sm:text-base opacity-70 mt-2" data-lang-id="Kepuasan %" data-lang-en="Satisfaction %">
+        Kepuasan %
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Main Content with Sidebar -->
+   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="grid lg:grid-cols-4 gap-8"><!-- Sidebar -->
+     <aside class="lg:col-span-1 order-2 lg:order-1">
+      <div class="sticky top-24 space-y-6"><!-- Filter Categories -->
+       <div class="glass rounded-2xl p-6">
+        <h3 class="font-bold mb-4 flex items-center gap-2">
+         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+         </svg><span data-lang-id="Filter Kategori" data-lang-en="Filter Categories">Filter Kategori</span></h3>
+        <div class="space-y-2"><button onclick="filterCategory('all')" class="filter-btn active w-full text-left px-4 py-2 rounded-lg hover:bg-white/10 transition-colors flex items-center gap-3"> <span class="text-xl">🎵</span> <span data-lang-id="Semua" data-lang-en="All">Semua</span> </button> <button onclick="filterCategory('rock')" class="filter-btn w-full text-left px-4 py-2 rounded-lg hover:bg-white/10 transition-colors flex items-center gap-3"> <span class="text-xl">🎸</span> <span>Rock</span> </button> <button onclick="filterCategory('pop')" class="filter-btn w-full text-left px-4 py-2 rounded-lg hover:bg-white/10 transition-colors flex items-center gap-3"> <span class="text-xl">🎤</span> <span>Pop</span> </button> <button onclick="filterCategory('jazz')" class="filter-btn w-full text-left px-4 py-2 rounded-lg hover:bg-white/10 transition-colors flex items-center gap-3"> <span class="text-xl">🎷</span> <span>Jazz</span> </button> <button onclick="filterCategory('electronic')" class="filter-btn w-full text-left px-4 py-2 rounded-lg hover:bg-white/10 transition-colors flex items-center gap-3"> <span class="text-xl">🎧</span> <span>Electronic</span> </button> <button onclick="filterCategory('classical')" class="filter-btn w-full text-left px-4 py-2 rounded-lg hover:bg-white/10 transition-colors flex items-center gap-3"> <span class="text-xl">🎻</span> <span>Classical</span> </button>
+        </div>
+       </div><!-- Upcoming Events Mini -->
+       <div class="glass rounded-2xl p-6">
+        <h3 class="font-bold mb-4" data-lang-id="Event Terdekat" data-lang-en="Upcoming Events">Event Terdekat</h3>
+        <div class="space-y-4">
+         <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer">
+          <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center text-xl">
+           🎸
+          </div>
+          <div class="flex-1 min-w-0">
+           <div class="font-medium text-sm truncate">
+            Rock Festival
+           </div>
+           <div class="text-xs opacity-60">
+            25 Dec 2024
+           </div>
+          </div>
+         </div>
+         <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer">
+          <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center text-xl">
+           🎹
+          </div>
+          <div class="flex-1 min-w-0">
+           <div class="font-medium text-sm truncate">
+            Piano Night
+           </div>
+           <div class="text-xs opacity-60">
+            28 Dec 2024
+           </div>
+          </div>
+         </div>
+         <div class="flex items-center gap-3 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer">
+          <div class="w-12 h-12 gradient-bg rounded-lg flex items-center justify-center text-xl">
+           🎤
+          </div>
+          <div class="flex-1 min-w-0">
+           <div class="font-medium text-sm truncate">
+            Indie Showcase
+           </div>
+           <div class="text-xs opacity-60">
+            31 Dec 2024
+           </div>
+          </div>
+         </div>
+        </div>
+       </div><!-- Social Share -->
+       <div class="glass rounded-2xl p-6">
+        <h3 class="font-bold mb-4" data-lang-id="Bagikan" data-lang-en="Share">Bagikan</h3>
+        <div class="flex gap-3"><button onclick="shareToSocial('facebook')" class="flex-1 p-3 rounded-xl bg-blue-600 hover:bg-blue-700 transition-colors">
+          <svg class="w-5 h-5 mx-auto" fill="currentColor" viewbox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+          </svg></button> <button onclick="shareToSocial('twitter')" class="flex-1 p-3 rounded-xl bg-sky-500 hover:bg-sky-600 transition-colors">
+          <svg class="w-5 h-5 mx-auto" fill="currentColor" viewbox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+          </svg></button> <button onclick="shareToSocial('whatsapp')" class="flex-1 p-3 rounded-xl bg-green-500 hover:bg-green-600 transition-colors">
+          <svg class="w-5 h-5 mx-auto" fill="currentColor" viewbox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+          </svg></button> <button onclick="shareToSocial('instagram')" class="flex-1 p-3 rounded-xl bg-gradient-to-br from-purple-600 to-pink-500 hover:opacity-90 transition-opacity">
+          <svg class="w-5 h-5 mx-auto" fill="currentColor" viewbox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+          </svg></button>
+        </div>
+       </div>
+      </div>
+     </aside><!-- Main Content -->
+     <main class="lg:col-span-3 order-1 lg:order-2 space-y-16"><!-- Featured Concerts Section -->
+      <section id="concerts" class="scroll-mt-24">
+       <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold font-display"><span class="gradient-text" data-lang-id="Konser Unggulan" data-lang-en="Featured Concerts">Konser Unggulan</span></h2><a href="#" class="text-sm opacity-70 hover:opacity-100 transition-opacity" data-lang-id="Lihat Semua" data-lang-en="View All">Lihat Semua →</a>
+       </div>
+       <div id="concerts-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"><!-- Concert Card 1 -->
+        <div class="concert-card glass rounded-2xl overflow-hidden card-hover" data-category="rock">
+         <div class="relative h-48 bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center"><span class="text-6xl">🎸</span>
+          <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-red-500 text-white text-xs font-bold">
+           HOT
+          </div>
+         </div>
+         <div class="p-5">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>25 Dec 2024</span> <span>•</span> <span>Jakarta</span>
+          </div>
+          <h3 class="font-bold text-lg mb-2">Rock Revolution Tour</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Konser rock terbesar dengan line-up spektakuler" data-lang-en="The biggest rock concert with spectacular lineup">Konser rock terbesar dengan line-up spektakuler</p>
+          <div class="flex items-center justify-between"><span class="font-bold gradient-text">Rp 500K</span> <button onclick="openBooking('rock-revolution')" class="px-4 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Pesan" data-lang-en="Book">Pesan</button>
+          </div>
+         </div>
+        </div><!-- Concert Card 2 -->
+        <div class="concert-card glass rounded-2xl overflow-hidden card-hover" data-category="pop">
+         <div class="relative h-48 bg-gradient-to-br from-pink-500 to-purple-500 flex items-center justify-center"><span class="text-6xl">🎤</span>
+          <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-pink-500 text-white text-xs font-bold">
+           NEW
+          </div>
+         </div>
+         <div class="p-5">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>28 Dec 2024</span> <span>•</span> <span>Bandung</span>
+          </div>
+          <h3 class="font-bold text-lg mb-2">Pop Paradise Festival</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Festival musik pop dengan artis top Indonesia" data-lang-en="Pop music festival with top Indonesian artists">Festival musik pop dengan artis top Indonesia</p>
+          <div class="flex items-center justify-between"><span class="font-bold gradient-text">Rp 350K</span> <button onclick="openBooking('pop-paradise')" class="px-4 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Pesan" data-lang-en="Book">Pesan</button>
+          </div>
+         </div>
+        </div><!-- Concert Card 3 -->
+        <div class="concert-card glass rounded-2xl overflow-hidden card-hover" data-category="jazz">
+         <div class="relative h-48 bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center"><span class="text-6xl">🎷</span>
+         </div>
+         <div class="p-5">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>31 Dec 2024</span> <span>•</span> <span>Surabaya</span>
+          </div>
+          <h3 class="font-bold text-lg mb-2">Jazz Night Countdown</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Malam tahun baru dengan sentuhan jazz klasik" data-lang-en="New Year's Eve with classic jazz touch">Malam tahun baru dengan sentuhan jazz klasik</p>
+          <div class="flex items-center justify-between"><span class="font-bold gradient-text">Rp 750K</span> <button onclick="openBooking('jazz-night')" class="px-4 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Pesan" data-lang-en="Book">Pesan</button>
+          </div>
+         </div>
+        </div><!-- Concert Card 4 -->
+        <div class="concert-card glass rounded-2xl overflow-hidden card-hover" data-category="electronic">
+         <div class="relative h-48 bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center"><span class="text-6xl">🎧</span>
+          <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-cyan-500 text-white text-xs font-bold">
+           SOLD OUT
+          </div>
+         </div>
+         <div class="p-5">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>5 Jan 2025</span> <span>•</span> <span>Bali</span>
+          </div>
+          <h3 class="font-bold text-lg mb-2">EDM Beach Party</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Pesta pantai dengan DJ internasional" data-lang-en="Beach party with international DJs">Pesta pantai dengan DJ internasional</p>
+          <div class="flex items-center justify-between"><span class="font-bold gradient-text">Rp 1.2M</span> <button disabled class="px-4 py-2 rounded-full bg-gray-500 text-sm font-medium opacity-50 cursor-not-allowed" data-lang-id="Habis" data-lang-en="Sold Out">Habis</button>
+          </div>
+         </div>
+        </div><!-- Concert Card 5 -->
+        <div class="concert-card glass rounded-2xl overflow-hidden card-hover" data-category="classical">
+         <div class="relative h-48 bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center"><span class="text-6xl">🎻</span>
+         </div>
+         <div class="p-5">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>10 Jan 2025</span> <span>•</span> <span>Yogyakarta</span>
+          </div>
+          <h3 class="font-bold text-lg mb-2">Symphony Orchestra</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Konser orkestra klasik penuh kemegahan" data-lang-en="Majestic classical orchestra concert">Konser orkestra klasik penuh kemegahan</p>
+          <div class="flex items-center justify-between"><span class="font-bold gradient-text">Rp 600K</span> <button onclick="openBooking('symphony')" class="px-4 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Pesan" data-lang-en="Book">Pesan</button>
+          </div>
+         </div>
+        </div><!-- Concert Card 6 -->
+        <div class="concert-card glass rounded-2xl overflow-hidden card-hover" data-category="pop">
+         <div class="relative h-48 bg-gradient-to-br from-rose-500 to-red-500 flex items-center justify-center"><span class="text-6xl">🎵</span>
+         </div>
+         <div class="p-5">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>15 Jan 2025</span> <span>•</span> <span>Semarang</span>
+          </div>
+          <h3 class="font-bold text-lg mb-2">Indie Music Fest</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Showcase band indie terbaik Indonesia" data-lang-en="Best Indonesian indie band showcase">Showcase band indie terbaik Indonesia</p>
+          <div class="flex items-center justify-between"><span class="font-bold gradient-text">Rp 250K</span> <button onclick="openBooking('indie-fest')" class="px-4 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Pesan" data-lang-en="Book">Pesan</button>
+          </div>
+         </div>
+        </div>
+       </div>
+      </section><!-- Gallery Section -->
+      <section id="gallery" class="scroll-mt-24">
+       <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold font-display"><span class="gradient-text" data-lang-id="Galeri Foto &amp; Video" data-lang-en="Photo &amp; Video Gallery">Galeri Foto &amp; Video</span></h2>
+       </div>
+       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div onclick="openGalleryItem(0)" class="col-span-2 row-span-2 relative group cursor-pointer overflow-hidden rounded-2xl">
+         <div class="w-full h-64 md:h-full bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center"><span class="text-8xl group-hover:scale-110 transition-transform">🎤</span>
+         </div>
+         <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><span class="text-white font-bold" data-lang-id="Lihat Galeri" data-lang-en="View Gallery">Lihat Galeri</span>
+         </div>
+         <div class="absolute top-3 right-3 w-10 h-10 rounded-full gradient-bg flex items-center justify-center">
+          <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24"><path d="M8 5v14l11-7z" />
+          </svg>
+         </div>
+        </div>
+        <div onclick="openGalleryItem(1)" class="relative group cursor-pointer overflow-hidden rounded-2xl">
+         <div class="w-full h-32 bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center"><span class="text-4xl group-hover:scale-110 transition-transform">🎸</span>
+         </div>
+         <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+          </svg>
+         </div>
+        </div>
+        <div onclick="openGalleryItem(2)" class="relative group cursor-pointer overflow-hidden rounded-2xl">
+         <div class="w-full h-32 bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center"><span class="text-4xl group-hover:scale-110 transition-transform">🎹</span>
+         </div>
+         <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+          </svg>
+         </div>
+        </div>
+        <div onclick="openGalleryItem(3)" class="relative group cursor-pointer overflow-hidden rounded-2xl">
+         <div class="w-full h-32 bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center"><span class="text-4xl group-hover:scale-110 transition-transform">🎷</span>
+         </div>
+         <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+          </svg>
+         </div>
+        </div>
+        <div onclick="openGalleryItem(4)" class="relative group cursor-pointer overflow-hidden rounded-2xl">
+         <div class="w-full h-32 bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center"><span class="text-4xl group-hover:scale-110 transition-transform">🥁</span>
+         </div>
+         <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
+          </svg>
+         </div>
+        </div>
+       </div><!-- Virtual Tour Button -->
+       <div class="mt-8 text-center"><button onclick="openVirtualTour()" class="inline-flex items-center gap-3 px-8 py-4 glass rounded-full hover:bg-white/10 transition-colors"> <span class="text-2xl">🌐</span> <span class="font-semibold" data-lang-id="Mulai Virtual Tour 360°" data-lang-en="Start 360° Virtual Tour">Mulai Virtual Tour 360°</span> </button>
+       </div>
+      </section><!-- Ticket Schedule Section -->
+      <section id="tickets" class="scroll-mt-24">
+       <h2 class="text-2xl sm:text-3xl font-bold font-display mb-8"><span class="gradient-text" data-lang-id="Tiket &amp; Jadwal" data-lang-en="Tickets &amp; Schedule">Tiket &amp; Jadwal</span></h2>
+       <div class="glass rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+         <table class="w-full">
+          <thead class="border-b border-white/10">
+           <tr>
+            <th class="text-left p-4 font-semibold" data-lang-id="Event" data-lang-en="Event">Event</th>
+            <th class="text-left p-4 font-semibold" data-lang-id="Tanggal" data-lang-en="Date">Tanggal</th>
+            <th class="text-left p-4 font-semibold" data-lang-id="Lokasi" data-lang-en="Location">Lokasi</th>
+            <th class="text-left p-4 font-semibold" data-lang-id="Harga" data-lang-en="Price">Harga</th>
+            <th class="text-left p-4 font-semibold" data-lang-id="Status" data-lang-en="Status">Status</th>
+            <th class="text-right p-4 font-semibold" data-lang-id="Aksi" data-lang-en="Action">Aksi</th>
+           </tr>
+          </thead>
+          <tbody>
+           <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+            <td class="p-4">
+             <div class="flex items-center gap-3"><span class="text-2xl">🎸</span> <span class="font-medium">Rock Revolution</span>
+             </div></td>
+            <td class="p-4 text-sm opacity-70">25 Dec 2024</td>
+            <td class="p-4 text-sm opacity-70">Jakarta</td>
+            <td class="p-4 font-semibold gradient-text">Rp 500K</td>
+            <td class="p-4"><span class="px-3 py-1 rounded-full bg-green-500/20 text-green-400 text-xs" data-lang-id="Tersedia" data-lang-en="Available">Tersedia</span></td>
+            <td class="p-4 text-right"><button onclick="openBooking('rock-revolution')" class="px-4 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Pesan" data-lang-en="Book">Pesan</button></td>
+           </tr>
+           <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+            <td class="p-4">
+             <div class="flex items-center gap-3"><span class="text-2xl">🎤</span> <span class="font-medium">Pop Paradise</span>
+             </div></td>
+            <td class="p-4 text-sm opacity-70">28 Dec 2024</td>
+            <td class="p-4 text-sm opacity-70">Bandung</td>
+            <td class="p-4 font-semibold gradient-text">Rp 350K</td>
+            <td class="p-4"><span class="px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 text-xs" data-lang-id="Terbatas" data-lang-en="Limited">Terbatas</span></td>
+            <td class="p-4 text-right"><button onclick="openBooking('pop-paradise')" class="px-4 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Pesan" data-lang-en="Book">Pesan</button></td>
+           </tr>
+           <tr class="border-b border-white/5 hover:bg-white/5 transition-colors">
+            <td class="p-4">
+             <div class="flex items-center gap-3"><span class="text-2xl">🎧</span> <span class="font-medium">EDM Beach Party</span>
+             </div></td>
+            <td class="p-4 text-sm opacity-70">5 Jan 2025</td>
+            <td class="p-4 text-sm opacity-70">Bali</td>
+            <td class="p-4 font-semibold gradient-text">Rp 1.2M</td>
+            <td class="p-4"><span class="px-3 py-1 rounded-full bg-red-500/20 text-red-400 text-xs" data-lang-id="Habis" data-lang-en="Sold Out">Habis</span></td>
+            <td class="p-4 text-right"><button disabled class="px-4 py-2 rounded-full bg-gray-600 text-sm font-medium opacity-50 cursor-not-allowed" data-lang-id="Habis" data-lang-en="Sold Out">Habis</button></td>
+           </tr>
+          </tbody>
+         </table>
+        </div>
+       </div>
+      </section><!-- Facilities Section -->
+      <section id="facilities" class="scroll-mt-24">
+       <h2 class="text-2xl sm:text-3xl font-bold font-display mb-8"><span class="gradient-text" data-lang-id="Fasilitas &amp; Layanan" data-lang-en="Facilities &amp; Services">Fasilitas &amp; Layanan</span></h2>
+       <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass rounded-2xl p-6 text-center card-hover">
+         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl gradient-bg flex items-center justify-center text-3xl">
+          🎫
+         </div>
+         <h3 class="font-bold mb-2" data-lang-id="E-Ticket" data-lang-en="E-Ticket">E-Ticket</h3>
+         <p class="text-sm opacity-70" data-lang-id="Tiket digital langsung ke HP" data-lang-en="Digital ticket direct to phone">Tiket digital langsung ke HP</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center card-hover">
+         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl gradient-bg flex items-center justify-center text-3xl">
+          🅿️
+         </div>
+         <h3 class="font-bold mb-2" data-lang-id="Parkir Luas" data-lang-en="Spacious Parking">Parkir Luas</h3>
+         <p class="text-sm opacity-70" data-lang-id="Area parkir yang memadai" data-lang-en="Adequate parking area">Area parkir yang memadai</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center card-hover">
+         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl gradient-bg flex items-center justify-center text-3xl">
+          🍔
+         </div>
+         <h3 class="font-bold mb-2" data-lang-id="Food Court" data-lang-en="Food Court">Food Court</h3>
+         <p class="text-sm opacity-70" data-lang-id="Berbagai pilihan makanan" data-lang-en="Various food options">Berbagai pilihan makanan</p>
+        </div>
+        <div class="glass rounded-2xl p-6 text-center card-hover">
+         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl gradient-bg flex items-center justify-center text-3xl">
+          ♿
+         </div>
+         <h3 class="font-bold mb-2" data-lang-id="Aksesibilitas" data-lang-en="Accessibility">Aksesibilitas</h3>
+         <p class="text-sm opacity-70" data-lang-id="Ramah disabilitas" data-lang-en="Disability friendly">Ramah disabilitas</p>
+        </div>
+       </div>
+      </section><!-- Events Section -->
+      <section id="events" class="scroll-mt-24">
+       <h2 class="text-2xl sm:text-3xl font-bold font-display mb-8"><span class="gradient-text" data-lang-id="Event &amp; Kegiatan" data-lang-en="Events &amp; Activities">Event &amp; Kegiatan</span></h2>
+       <div class="space-y-6">
+        <div class="glass rounded-2xl p-6 flex flex-col sm:flex-row gap-6 items-start card-hover">
+         <div class="w-full sm:w-48 h-32 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center flex-shrink-0"><span class="text-5xl">🎉</span>
+         </div>
+         <div class="flex-1">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>31 Dec 2024</span> <span>•</span> <span>20:00 WIB</span>
+          </div>
+          <h3 class="font-bold text-xl mb-2">New Year's Eve Concert</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Rayakan malam pergantian tahun dengan musik live terbaik" data-lang-en="Celebrate New Year's Eve with the best live music">Rayakan malam pergantian tahun dengan musik live terbaik</p><button onclick="openBooking('new-year')" class="px-6 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Daftar Sekarang" data-lang-en="Register Now">Daftar Sekarang</button>
+         </div>
+        </div>
+        <div class="glass rounded-2xl p-6 flex flex-col sm:flex-row gap-6 items-start card-hover">
+         <div class="w-full sm:w-48 h-32 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center flex-shrink-0"><span class="text-5xl">🎓</span>
+         </div>
+         <div class="flex-1">
+          <div class="flex items-center gap-2 text-xs opacity-60 mb-2"><span>15 Jan 2025</span> <span>•</span> <span>14:00 WIB</span>
+          </div>
+          <h3 class="font-bold text-xl mb-2">Music Production Workshop</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Workshop produksi musik untuk pemula hingga profesional" data-lang-en="Music production workshop for beginners to professionals">Workshop produksi musik untuk pemula hingga profesional</p><button onclick="openBooking('workshop')" class="px-6 py-2 rounded-full gradient-bg text-sm font-medium hover:opacity-90 transition-opacity" data-lang-id="Daftar Sekarang" data-lang-en="Register Now">Daftar Sekarang</button>
+         </div>
+        </div>
+       </div>
+      </section><!-- Testimonials Carousel -->
+      <section id="testimonials" class="scroll-mt-24">
+       <h2 class="text-2xl sm:text-3xl font-bold font-display mb-8"><span class="gradient-text" data-lang-id="Testimoni Pengunjung" data-lang-en="Visitor Testimonials">Testimoni Pengunjung</span></h2>
+       <div class="relative overflow-hidden">
+        <div id="testimonial-carousel" class="flex transition-transform duration-500 ease-out">
+         <div class="w-full flex-shrink-0 px-2">
+          <div class="glass rounded-2xl p-8">
+           <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-full gradient-bg flex items-center justify-center text-2xl">
+             👨
+            </div>
+            <div>
+             <div class="font-bold">
+              Budi Santoso
+             </div>
+             <div class="text-sm opacity-60">
+              Jakarta
+             </div>
+            </div>
+            <div class="ml-auto flex gap-1"><span class="text-yellow-400">★★★★★</span>
+            </div>
+           </div>
+           <p class="opacity-80 italic" data-lang-id="" pengalaman konser yang luar biasa! suara jernih, venue nyaman, dan lineup artis fantastis. data-lang-en="" amazing concert experience! clear sound, comfortable venue, and fantastic artist lineup.>"Pengalaman konser yang luar biasa! Suara jernih, venue nyaman, dan lineup artis yang fantastis."</p>
+          </div>
+         </div>
+         <div class="w-full flex-shrink-0 px-2">
+          <div class="glass rounded-2xl p-8">
+           <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-full gradient-bg flex items-center justify-center text-2xl">
+             👩
+            </div>
+            <div>
+             <div class="font-bold">
+              Sarah Wijaya
+             </div>
+             <div class="text-sm opacity-60">
+              Bandung
+             </div>
+            </div>
+            <div class="ml-auto flex gap-1"><span class="text-yellow-400">★★★★★</span>
+            </div>
+           </div>
+           <p class="opacity-80 italic" data-lang-id="" booking tiket sangat mudah dan cepat. pelayanan di venue juga ramah profesional. data-lang-en="" ticket is very easy and fast. service at the also friendly professional.>"Booking tiket sangat mudah dan cepat. Pelayanan di venue juga sangat ramah dan profesional."</p>
+          </div>
+         </div>
+         <div class="w-full flex-shrink-0 px-2">
+          <div class="glass rounded-2xl p-8">
+           <div class="flex items-center gap-4 mb-4">
+            <div class="w-14 h-14 rounded-full gradient-bg flex items-center justify-center text-2xl">
+             👨‍🎤
+            </div>
+            <div>
+             <div class="font-bold">
+              Andi Pratama
+             </div>
+             <div class="text-sm opacity-60">
+              Surabaya
+             </div>
+            </div>
+            <div class="ml-auto flex gap-1"><span class="text-yellow-400">★★★★★</span>
+            </div>
+           </div>
+           <p class="opacity-80 italic" data-lang-id="" virtual tour nya keren banget! bisa explore venue sebelum datang. highly recommended! data-lang-en="" the is awesome! can before coming.>"Virtual tour nya keren banget! Bisa explore venue sebelum datang. Highly recommended!"</p>
+          </div>
+         </div>
+        </div><!-- Carousel Controls -->
+        <div class="flex justify-center gap-2 mt-6"><button onclick="prevTestimonial()" class="p-3 glass rounded-full hover:bg-white/10 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg></button>
+         <div id="testimonial-dots" class="flex items-center gap-2"><button onclick="goToTestimonial(0)" class="w-3 h-3 rounded-full gradient-bg"></button> <button onclick="goToTestimonial(1)" class="w-3 h-3 rounded-full bg-white/30"></button> <button onclick="goToTestimonial(2)" class="w-3 h-3 rounded-full bg-white/30"></button>
+         </div><button onclick="nextTestimonial()" class="p-3 glass rounded-full hover:bg-white/10 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+          </svg></button>
+        </div>
+       </div>
+      </section><!-- Blog Section -->
+      <section id="blog" class="scroll-mt-24">
+       <div class="flex items-center justify-between mb-8">
+        <h2 class="text-2xl sm:text-3xl font-bold font-display"><span class="gradient-text" data-lang-id="Artikel &amp; Blog" data-lang-en="Articles &amp; Blog">Artikel &amp; Blog</span></h2><a href="#" class="text-sm opacity-70 hover:opacity-100 transition-opacity" data-lang-id="Lihat Semua" data-lang-en="View All">Lihat Semua →</a>
+       </div>
+       <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <article class="glass rounded-2xl overflow-hidden card-hover">
+         <div class="h-40 bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center"><span class="text-5xl">📝</span>
+         </div>
+         <div class="p-5">
+          <div class="text-xs opacity-60 mb-2">
+           20 Dec 2024
+          </div>
+          <h3 class="font-bold mb-2" data-lang-id="10 Tips Menikmati Konser Pertama" data-lang-en="10 Tips for Enjoying Your First Concert">10 Tips Menikmati Konser Pertama</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Panduan lengkap untuk pengalaman konser yang tak terlupakan..." data-lang-en="Complete guide for an unforgettable concert experience...">Panduan lengkap untuk pengalaman konser yang tak terlupakan...</p><a href="#" class="text-sm gradient-text font-medium" data-lang-id="Baca Selengkapnya" data-lang-en="Read More">Baca Selengkapnya →</a>
+         </div>
+        </article>
+        <article class="glass rounded-2xl overflow-hidden card-hover">
+         <div class="h-40 bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center"><span class="text-5xl">🎵</span>
+         </div>
+         <div class="p-5">
+          <div class="text-xs opacity-60 mb-2">
+           18 Dec 2024
+          </div>
+          <h3 class="font-bold mb-2" data-lang-id="Perkembangan Musik Indonesia 2024" data-lang-en="Indonesian Music Development 2024">Perkembangan Musik Indonesia 2024</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Review perjalanan industri musik tanah air sepanjang tahun..." data-lang-en="Review of the domestic music industry journey throughout the year...">Review perjalanan industri musik tanah air sepanjang tahun...</p><a href="#" class="text-sm gradient-text font-medium" data-lang-id="Baca Selengkapnya" data-lang-en="Read More">Baca Selengkapnya →</a>
+         </div>
+        </article>
+        <article class="glass rounded-2xl overflow-hidden card-hover">
+         <div class="h-40 bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center"><span class="text-5xl">🎧</span>
+         </div>
+         <div class="p-5">
+          <div class="text-xs opacity-60 mb-2">
+           15 Dec 2024
+          </div>
+          <h3 class="font-bold mb-2" data-lang-id="Cara Memilih Headphone Terbaik" data-lang-en="How to Choose the Best Headphones">Cara Memilih Headphone Terbaik</h3>
+          <p class="text-sm opacity-70 mb-4" data-lang-id="Rekomendasi headphone untuk berbagai kebutuhan musik Anda..." data-lang-en="Headphone recommendations for your various music needs...">Rekomendasi headphone untuk berbagai kebutuhan musik Anda...</p><a href="#" class="text-sm gradient-text font-medium" data-lang-id="Baca Selengkapnya" data-lang-en="Read More">Baca Selengkapnya →</a>
+         </div>
+        </article>
+       </div>
+      </section><!-- Map Section -->
+      <section id="location" class="scroll-mt-24">
+       <h2 class="text-2xl sm:text-3xl font-bold font-display mb-8"><span class="gradient-text" data-lang-id="Lokasi Venue" data-lang-en="Venue Location">Lokasi Venue</span></h2>
+       <div class="glass rounded-2xl overflow-hidden">
+        <div class="h-64 md:h-80 bg-gradient-to-br from-gray-800 to-gray-900 relative"><!-- Simulated Map -->
+         <div class="absolute inset-0 opacity-30" style="background-image: url('data:image/svg+xml,<svg xmlns=\" http: www.w3.org 2000 svg\ viewbox="\&quot;0" 0 100 100\>
+          <rect fill="\&quot;%23374151\&quot;" width="\&quot;100\&quot;" height="\&quot;100\&quot;/">
+           <g fill="\&quot;%234B5563\&quot;">
+            <rect x="\&quot;0\&quot;" y="\&quot;20\&quot;" width="\&quot;30\&quot;" height="\&quot;30\&quot;/">
+             <rect x="\&quot;40\&quot;" y="\&quot;10\&quot;" width="\&quot;20\&quot;" height="\&quot;40\&quot;/">
+              <rect x="\&quot;70\&quot;" y="\&quot;30\&quot;" width="\&quot;25\&quot;" height="\&quot;25\&quot;/">
+               <rect x="\&quot;10\&quot;" y="\&quot;60\&quot;" width="\&quot;35\&quot;" height="\&quot;30\&quot;/">
+                <rect x="\&quot;55\&quot;" y="\&quot;65\&quot;" width="\&quot;40\&quot;" height="\&quot;25\&quot;/"></rect>
+               </rect>
+              </rect>
+             </rect>
+            </rect>
+           </g>'); background-size: cover;"&gt;
+          </rect>
+         </div><!-- Map Pin -->
+         <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+          <div class="w-12 h-12 gradient-bg rounded-full flex items-center justify-center text-2xl animate-bounce shadow-lg">
+           📍
+          </div>
+          <div class="mt-2 px-4 py-2 glass rounded-lg text-sm font-medium">
+           Melodia Arena
+          </div>
+         </div><!-- Map Controls -->
+         <div class="absolute right-4 bottom-4 flex flex-col gap-2"><button class="p-2 glass rounded-lg hover:bg-white/20 transition-colors">
+           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+           </svg></button> <button class="p-2 glass rounded-lg hover:bg-white/20 transition-colors">
+           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" />
+           </svg></button>
+         </div>
+        </div>
+        <div class="p-6">
+         <h3 class="font-bold mb-2">Melodia Arena Jakarta</h3>
+         <p class="text-sm opacity-70 mb-4">Jl. Musik Raya No. 123, Sudirman, Jakarta Pusat 10220</p><a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm gradient-text font-medium"> <span data-lang-id="Buka di Google Maps" data-lang-en="Open in Google Maps">Buka di Google Maps</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg></a>
+        </div>
+       </div>
+      </section><!-- Contact Form Section -->
+      <section id="contact" class="scroll-mt-24">
+       <h2 class="text-2xl sm:text-3xl font-bold font-display mb-8"><span class="gradient-text" data-lang-id="Hubungi Kami" data-lang-en="Contact Us">Hubungi Kami</span></h2>
+       <div class="grid lg:grid-cols-2 gap-8"><!-- Contact Form -->
+        <div class="glass rounded-2xl p-8">
+         <form id="contact-form" onsubmit="handleContactSubmit(event)">
+          <div class="space-y-6">
+           <div><label for="contact-name" class="block text-sm font-medium mb-2" data-lang-id="Nama Lengkap" data-lang-en="Full Name">Nama Lengkap</label> <input type="text" id="contact-name" required class="w-full px-4 py-3 rounded-xl" placeholder="Masukkan nama Anda">
+           </div>
+           <div><label for="contact-email" class="block text-sm font-medium mb-2">Email</label> <input type="email" id="contact-email" required class="w-full px-4 py-3 rounded-xl" placeholder="email@contoh.com">
+           </div>
+           <div><label for="contact-subject" class="block text-sm font-medium mb-2" data-lang-id="Subjek" data-lang-en="Subject">Subjek</label> <select id="contact-subject" required class="w-full px-4 py-3 rounded-xl"> <option value="" data-lang-id="Pilih subjek" data-lang-en="Select subject">Pilih subjek</option> <option value="booking" data-lang-id="Pemesanan Tiket" data-lang-en="Ticket Booking">Pemesanan Tiket</option> <option value="partnership" data-lang-id="Kerjasama" data-lang-en="Partnership">Kerjasama</option> <option value="feedback" data-lang-id="Saran &amp; Masukan" data-lang-en="Feedback">Saran &amp; Masukan</option> <option value="other" data-lang-id="Lainnya" data-lang-en="Other">Lainnya</option> </select>
+           </div>
+           <div><label for="contact-message" class="block text-sm font-medium mb-2" data-lang-id="Pesan" data-lang-en="Message">Pesan</label> <textarea id="contact-message" rows="4" required class="w-full px-4 py-3 rounded-xl resize-none" placeholder="Tulis pesan Anda..."></textarea>
+           </div><button type="submit" class="w-full py-4 rounded-xl gradient-bg font-semibold hover:opacity-90 transition-opacity" data-lang-id="Kirim Pesan" data-lang-en="Send Message">Kirim Pesan</button>
+          </div>
+         </form>
+        </div><!-- Feedback Form -->
+        <div class="glass rounded-2xl p-8">
+         <h3 class="font-bold text-xl mb-6" data-lang-id="Beri Penilaian" data-lang-en="Give Rating">Beri Penilaian</h3>
+         <form id="feedback-form" onsubmit="handleFeedbackSubmit(event)">
+          <div class="space-y-6">
+           <div><label class="block text-sm font-medium mb-3" data-lang-id="Rating Keseluruhan" data-lang-en="Overall Rating">Rating Keseluruhan</label>
+            <div id="star-rating" class="flex gap-2"><button type="button" onclick="setRating(1)" class="star-btn text-3xl text-gray-500 hover:text-yellow-400 transition-colors">★</button> <button type="button" onclick="setRating(2)" class="star-btn text-3xl text-gray-500 hover:text-yellow-400 transition-colors">★</button> <button type="button" onclick="setRating(3)" class="star-btn text-3xl text-gray-500 hover:text-yellow-400 transition-colors">★</button> <button type="button" onclick="setRating(4)" class="star-btn text-3xl text-gray-500 hover:text-yellow-400 transition-colors">★</button> <button type="button" onclick="setRating(5)" class="star-btn text-3xl text-gray-500 hover:text-yellow-400 transition-colors">★</button>
+            </div><input type="hidden" id="rating-value" value="0">
+           </div>
+           <div><label for="feedback-name" class="block text-sm font-medium mb-2" data-lang-id="Nama" data-lang-en="Name">Nama</label> <input type="text" id="feedback-name" required class="w-full px-4 py-3 rounded-xl" placeholder="Nama Anda">
+           </div>
+           <div><label for="feedback-message" class="block text-sm font-medium mb-2" data-lang-id="Saran &amp; Masukan" data-lang-en="Suggestions &amp; Feedback">Saran &amp; Masukan</label> <textarea id="feedback-message" rows="4" required class="w-full px-4 py-3 rounded-xl resize-none" placeholder="Bagikan pengalaman Anda..."></textarea>
+           </div><button type="submit" class="w-full py-4 rounded-xl glass border border-purple-500 font-semibold hover:bg-purple-500/20 transition-colors" data-lang-id="Kirim Penilaian" data-lang-en="Submit Rating">Kirim Penilaian</button>
+          </div>
+         </form>
+        </div>
+       </div>
+      </section>
+     </main>
+    </div>
+   </div><!-- Footer -->
+   <footer class="border-t border-white/10 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12"><!-- Brand -->
+      <div>
+       <div class="flex items-center gap-3 mb-4">
+        <div class="music-wave"><span></span><span></span><span></span><span></span><span></span>
+        </div><span class="text-xl font-bold gradient-text font-display">Melodia</span>
+       </div>
+       <p class="text-sm opacity-70 mb-4" data-lang-id="Platform musik terbaik untuk pengalaman konser dan event musik yang tak terlupakan." data-lang-en="The best music platform for unforgettable concert and music event experiences.">Platform musik terbaik untuk pengalaman konser dan event musik yang tak terlupakan.</p>
+       <div class="flex gap-3"><a href="#" class="w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors">
+         <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24">
+          <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+         </svg></a> <a href="#" class="w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors">
+         <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24">
+          <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" />
+         </svg></a> <a href="#" class="w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors">
+         <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+         </svg></a> <a href="#" class="w-10 h-10 rounded-full glass flex items-center justify-center hover:bg-white/10 transition-colors">
+         <svg class="w-5 h-5" fill="currentColor" viewbox="0 0 24 24">
+          <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+         </svg></a>
+       </div>
+      </div><!-- Quick Links -->
+      <div>
+       <h4 class="font-bold mb-4" data-lang-id="Menu" data-lang-en="Menu">Menu</h4>
+       <ul class="space-y-2 text-sm opacity-70">
+        <li><a href="#home" class="hover:opacity-100 transition-opacity" data-lang-id="Beranda" data-lang-en="Home">Beranda</a></li>
+        <li><a href="#concerts" class="hover:opacity-100 transition-opacity" data-lang-id="Konser" data-lang-en="Concerts">Konser</a></li>
+        <li><a href="#gallery" class="hover:opacity-100 transition-opacity" data-lang-id="Galeri" data-lang-en="Gallery">Galeri</a></li>
+        <li><a href="#events" class="hover:opacity-100 transition-opacity" data-lang-id="Event" data-lang-en="Events">Event</a></li>
+        <li><a href="#blog" class="hover:opacity-100 transition-opacity">Blog</a></li>
+       </ul>
+      </div><!-- Support -->
+      <div>
+       <h4 class="font-bold mb-4" data-lang-id="Bantuan" data-lang-en="Support">Bantuan</h4>
+       <ul class="space-y-2 text-sm opacity-70">
+        <li><a href="#" class="hover:opacity-100 transition-opacity">FAQ</a></li>
+        <li><a href="#contact" class="hover:opacity-100 transition-opacity" data-lang-id="Hubungi Kami" data-lang-en="Contact Us">Hubungi Kami</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity" data-lang-id="Kebijakan Privasi" data-lang-en="Privacy Policy">Kebijakan Privasi</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity" data-lang-id="Syarat &amp; Ketentuan" data-lang-en="Terms &amp; Conditions">Syarat &amp; Ketentuan</a></li>
+       </ul>
+      </div><!-- Contact Info -->
+      <div>
+       <h4 class="font-bold mb-4" data-lang-id="Kontak" data-lang-en="Contact">Kontak</h4>
+       <ul class="space-y-3 text-sm opacity-70">
+        <li class="flex items-center gap-3"><span class="text-lg">📍</span> <span>Jl. Musik Raya No. 123, Jakarta</span></li>
+        <li class="flex items-center gap-3"><span class="text-lg">📞</span> <span>+62 21 1234 5678</span></li>
+        <li class="flex items-center gap-3"><span class="text-lg">✉️</span> <span>info@melodia.id</span></li>
+       </ul>
+      </div>
+     </div>
+     <div class="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <p class="text-sm opacity-60">© 2024 Melodia. All rights reserved.</p>
+      <p class="text-sm opacity-60" data-lang-id="Dibuat dengan ❤️ di Indonesia" data-lang-en="Made with ❤️ in Indonesia">Dibuat dengan ❤️ di Indonesia</p>
+     </div>
+    </div>
+   </footer><!-- Chatbot -->
+   <div id="chatbot-container" class="fixed bottom-6 right-6 z-50"><button onclick="toggleChatbot()" id="chatbot-btn" class="w-14 h-14 rounded-full gradient-bg flex items-center justify-center shadow-lg hover:scale-110 transition-transform animate-pulse-glow">
+     <svg id="chat-icon" class="w-7 h-7" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+     </svg>
+     <svg id="close-icon" class="w-7 h-7 hidden" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+     </svg></button>
+    <div id="chatbot-window" class="hidden absolute bottom-20 right-0 w-80 sm:w-96 glass rounded-2xl overflow-hidden shadow-2xl">
+     <div class="gradient-bg p-4 flex items-center gap-3">
+      <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+       🎵
+      </div>
+      <div>
+       <div class="font-bold">
+        Melodia Assistant
+       </div>
+       <div class="text-xs opacity-80" data-lang-id="Online - Siap membantu" data-lang-en="Online - Ready to help">
+        Online - Siap membantu
+       </div>
+      </div>
+     </div>
+     <div id="chat-messages" class="h-72 overflow-y-auto p-4 space-y-4">
+      <div class="flex gap-3">
+       <div class="w-8 h-8 rounded-full gradient-bg flex-shrink-0 flex items-center justify-center text-sm">
+        🎵
+       </div>
+       <div class="glass rounded-2xl rounded-tl-none p-3 max-w-[80%]">
+        <p class="text-sm" data-lang-id="Halo! 👋 Selamat datang di Melodia. Ada yang bisa saya bantu hari ini?" data-lang-en="Hello! 👋 Welcome to Melodia. How can I help you today?">Halo! 👋 Selamat datang di Melodia. Ada yang bisa saya bantu hari ini?</p>
+       </div>
+      </div>
+     </div>
+     <div class="p-4 border-t border-white/10">
+      <div class="flex gap-2"><input type="text" id="chat-input" placeholder="Ketik pesan..." class="flex-1 px-4 py-2 rounded-full text-sm" onkeypress="if(event.key==='Enter')sendChatMessage()"> <button onclick="sendChatMessage()" class="w-10 h-10 rounded-full gradient-bg flex items-center justify-center hover:opacity-90 transition-opacity">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+        </svg></button>
+      </div>
+      <div class="flex gap-2 mt-3 flex-wrap"><button onclick="quickChat('tiket')" class="px-3 py-1 text-xs glass rounded-full hover:bg-white/10 transition-colors" data-lang-id="Info Tiket" data-lang-en="Ticket Info">Info Tiket</button> <button onclick="quickChat('event')" class="px-3 py-1 text-xs glass rounded-full hover:bg-white/10 transition-colors" data-lang-id="Event Terbaru" data-lang-en="Latest Events">Event Terbaru</button> <button onclick="quickChat('lokasi')" class="px-3 py-1 text-xs glass rounded-full hover:bg-white/10 transition-colors" data-lang-id="Lokasi" data-lang-en="Location">Lokasi</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Booking Modal -->
+   <div id="booking-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.8);">
+    <div class="glass rounded-2xl max-w-lg w-full max-h-[90%] overflow-y-auto">
+     <div class="p-6">
+      <div class="flex items-center justify-between mb-6">
+       <h3 class="text-xl font-bold" data-lang-id="Pemesanan Tiket" data-lang-en="Ticket Booking">Pemesanan Tiket</h3><button onclick="closeBooking()" class="p-2 hover:bg-white/10 rounded-full transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg></button>
+      </div>
+      <div id="booking-event-info" class="glass rounded-xl p-4 mb-6">
+       <div class="flex items-center gap-4">
+        <div class="w-16 h-16 rounded-xl gradient-bg flex items-center justify-center text-3xl">
+         🎸
+        </div>
+        <div>
+         <div class="font-bold" id="booking-event-name">
+          Event Name
+         </div>
+         <div class="text-sm opacity-70" id="booking-event-date">
+          Date
+         </div>
+        </div>
+       </div>
+      </div>
+      <form id="booking-form" onsubmit="handleBookingSubmit(event)">
+       <div class="space-y-4">
+        <div><label for="booking-name" class="block text-sm font-medium mb-2" data-lang-id="Nama Lengkap" data-lang-en="Full Name">Nama Lengkap</label> <input type="text" id="booking-name" required class="w-full px-4 py-3 rounded-xl">
+        </div>
+        <div><label for="booking-email" class="block text-sm font-medium mb-2">Email</label> <input type="email" id="booking-email" required class="w-full px-4 py-3 rounded-xl">
+        </div>
+        <div><label for="booking-phone" class="block text-sm font-medium mb-2" data-lang-id="No. Telepon" data-lang-en="Phone Number">No. Telepon</label> <input type="tel" id="booking-phone" required class="w-full px-4 py-3 rounded-xl">
+        </div>
+        <div><label for="booking-qty" class="block text-sm font-medium mb-2" data-lang-id="Jumlah Tiket" data-lang-en="Number of Tickets">Jumlah Tiket</label> <select id="booking-qty" required class="w-full px-4 py-3 rounded-xl"> <option value="1">1 Tiket</option> <option value="2">2 Tiket</option> <option value="3">3 Tiket</option> <option value="4">4 Tiket</option> <option value="5">5 Tiket</option> </select>
+        </div>
+        <div><label for="booking-type" class="block text-sm font-medium mb-2" data-lang-id="Tipe Tiket" data-lang-en="Ticket Type">Tipe Tiket</label> <select id="booking-type" required class="w-full px-4 py-3 rounded-xl"> <option value="regular">Regular - Rp 500.000</option> <option value="vip">VIP - Rp 1.000.000</option> <option value="vvip">VVIP - Rp 2.000.000</option> </select>
+        </div>
+        <div class="border-t border-white/10 pt-4 mt-4">
+         <div class="flex justify-between mb-2"><span class="opacity-70" data-lang-id="Subtotal" data-lang-en="Subtotal">Subtotal</span> <span id="booking-subtotal">Rp 500.000</span>
+         </div>
+         <div class="flex justify-between font-bold text-lg"><span>Total</span> <span id="booking-total" class="gradient-text">Rp 500.000</span>
+         </div>
+        </div><button type="submit" class="w-full py-4 rounded-xl gradient-bg font-semibold hover:opacity-90 transition-opacity" data-lang-id="Konfirmasi Pemesanan" data-lang-en="Confirm Booking">Konfirmasi Pemesanan</button>
+        <p class="text-xs text-center opacity-60" data-lang-id="*Ini adalah demo. Tidak ada pembayaran nyata yang diproses." data-lang-en="*This is a demo. No real payment is processed.">*Ini adalah demo. Tidak ada pembayaran nyata yang diproses.</p>
+       </div>
+      </form>
+     </div>
+    </div>
+   </div><!-- Virtual Tour Modal -->
+   <div id="virtual-tour-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.9);">
+    <div class="relative w-full max-w-5xl"><button onclick="closeVirtualTour()" class="absolute -top-12 right-0 p-2 hover:bg-white/10 rounded-full transition-colors">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg></button>
+     <div class="glass rounded-2xl overflow-hidden">
+      <div class="aspect-video bg-gradient-to-br from-purple-900 via-violet-800 to-pink-900 relative"><!-- 360 View Simulation -->
+       <div class="absolute inset-0 flex items-center justify-center">
+        <div class="text-center">
+         <div class="text-8xl mb-4 animate-float">
+          🎤
+         </div>
+         <h3 class="text-2xl font-bold mb-2" data-lang-id="Virtual Tour 360°" data-lang-en="360° Virtual Tour">Virtual Tour 360°</h3>
+         <p class="opacity-70 mb-6" data-lang-id="Jelajahi venue konser secara virtual" data-lang-en="Explore the concert venue virtually">Jelajahi venue konser secara virtual</p>
+         <div class="flex justify-center gap-4"><button class="px-6 py-3 glass rounded-full hover:bg-white/10 transition-colors flex items-center gap-2"> <span>←</span> <span data-lang-id="Putar Kiri" data-lang-en="Rotate Left">Putar Kiri</span> </button> <button class="px-6 py-3 glass rounded-full hover:bg-white/10 transition-colors flex items-center gap-2"> <span data-lang-id="Putar Kanan" data-lang-en="Rotate Right">Putar Kanan</span> <span>→</span> </button>
+         </div>
+        </div>
+       </div><!-- Hotspots --> <button class="absolute top-1/4 left-1/4 w-10 h-10 rounded-full gradient-bg flex items-center justify-center animate-pulse cursor-pointer" title="Main Stage"> 🎸 </button> <button class="absolute top-1/3 right-1/3 w-10 h-10 rounded-full gradient-bg flex items-center justify-center animate-pulse cursor-pointer" style="animation-delay: 0.5s;" title="VIP Area"> ⭐ </button> <button class="absolute bottom-1/3 left-1/3 w-10 h-10 rounded-full gradient-bg flex items-center justify-center animate-pulse cursor-pointer" style="animation-delay: 1s;" title="Food Court"> 🍔 </button>
+      </div>
+      <div class="p-6">
+       <h4 class="font-bold mb-2" data-lang-id="Melodia Arena - Main Hall" data-lang-en="Melodia Arena - Main Hall">Melodia Arena - Main Hall</h4>
+       <p class="text-sm opacity-70" data-lang-id="Kapasitas: 10.000 orang | Fasilitas lengkap | AC | Sound System Premium" data-lang-en="Capacity: 10,000 people | Complete facilities | AC | Premium Sound System">Kapasitas: 10.000 orang | Fasilitas lengkap | AC | Sound System Premium</p>
+      </div>
+     </div>
+    </div>
+   </div><!-- Gallery Lightbox -->
+   <div id="gallery-lightbox" class="fixed inset-0 z-50 hidden items-center justify-center p-4" style="background: rgba(0,0,0,0.95);"><button onclick="closeGallery()" class="absolute top-4 right-4 p-2 hover:bg-white/10 rounded-full transition-colors">
+     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+     </svg></button> <button onclick="prevGalleryItem()" class="absolute left-4 top-1/2 -translate-y-1/2 p-3 glass rounded-full hover:bg-white/10 transition-colors">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+     </svg></button>
+    <div id="gallery-content" class="max-w-4xl w-full">
+     <div class="aspect-video bg-gradient-to-br from-purple-600 to-pink-500 rounded-2xl flex items-center justify-center"><span class="text-9xl">🎤</span>
+     </div>
+     <p class="text-center mt-4 opacity-70" id="gallery-caption">Concert Highlight</p>
+    </div><button onclick="nextGalleryItem()" class="absolute right-4 top-1/2 -translate-y-1/2 p-3 glass rounded-full hover:bg-white/10 transition-colors">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+     </svg></button>
+   </div><!-- Toast Notification -->
+   <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden">
+    <div class="glass px-6 py-3 rounded-full flex items-center gap-3"><span id="toast-icon">✓</span> <span id="toast-message">Success!</span>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Configuration
+    const defaultConfig = {
+      site_title: 'Melodia',
+      hero_title: 'Rasakan Musik Dengan Cara Baru',
+      hero_subtitle: 'Temukan konser terbaik, event musik eksklusif, dan pengalaman tak terlupakan bersama artis favoritmu.',
+      primary_color: '#8b5cf6',
+      secondary_color: '#ec4899',
+      background_color: '#0a0a0f',
+      text_color: '#ffffff',
+      surface_color: '#13131a'
+    };
+    
+    let config = { ...defaultConfig };
+    let currentLang = 'id';
+    let isDarkMode = true;
+    let testimonialIndex = 0;
+    let galleryIndex = 0;
+    let currentRating = 0;
+    
+    // Gallery items
+    const galleryItems = [
+      { emoji: '🎤', caption: 'Live Performance' },
+      { emoji: '🎸', caption: 'Rock Concert' },
+      { emoji: '🎹', caption: 'Piano Session' },
+      { emoji: '🎷', caption: 'Jazz Night' },
+      { emoji: '🥁', caption: 'Drum Solo' }
+    ];
+    
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          updateUI();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => cfg.surface_color || defaultConfig.surface_color,
+              set: (value) => {
+                config.surface_color = value;
+                window.elementSdk.setConfig({ surface_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['site_title', cfg.site_title || defaultConfig.site_title],
+          ['hero_title', cfg.hero_title || defaultConfig.hero_title],
+          ['hero_subtitle', cfg.hero_subtitle || defaultConfig.hero_subtitle]
+        ])
+      });
+    }
+    
+    function updateUI() {
+      document.getElementById('site-title').textContent = config.site_title || defaultConfig.site_title;
+      
+      const heroTitle = document.getElementById('hero-title');
+      const titleText = config.hero_title || defaultConfig.hero_title;
+      heroTitle.innerHTML = `<span class="gradient-text">${titleText.split(' ').slice(0, 2).join(' ')}</span><br><span>${titleText.split(' ').slice(2).join(' ')}</span>`;
+      
+      document.getElementById('hero-subtitle').textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+      
+      // Update CSS variables
+      document.documentElement.style.setProperty('--accent-primary', config.primary_color || defaultConfig.primary_color);
+      document.documentElement.style.setProperty('--accent-secondary', config.secondary_color || defaultConfig.secondary_color);
+    }
+    
+    // Theme Toggle
+    function toggleTheme() {
+      isDarkMode = !isDarkMode;
+      document.documentElement.classList.toggle('light-mode', !isDarkMode);
+      document.getElementById('moon-icon').classList.toggle('hidden', !isDarkMode);
+      document.getElementById('sun-icon').classList.toggle('hidden', isDarkMode);
+      
+      if (isDarkMode) {
+        document.body.style.background = 'var(--bg-primary)';
+        document.body.style.color = 'var(--text-primary)';
+      } else {
+        document.body.style.background = 'var(--bg-primary)';
+        document.body.style.color = 'var(--text-primary)';
+      }
+    }
+    
+    // Language Switcher
+    function switchLanguage(lang) {
+      currentLang = lang;
+      document.querySelectorAll('[data-lang-id]').forEach(el => {
+        const text = el.getAttribute(`data-lang-${lang}`);
+        if (text) {
+          if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+            el.placeholder = text;
+          } else {
+            el.textContent = text;
+          }
+        }
+      });
+    }
+    
+    // Search
+    function toggleSearch() {
+      const searchBar = document.getElementById('search-bar');
+      searchBar.classList.toggle('hidden');
+      if (!searchBar.classList.contains('hidden')) {
+        document.getElementById('search-input').focus();
+      }
+    }
+    
+    // Mobile Menu
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+    
+    // Scroll to Section
+    function scrollToSection(sectionId) {
+      document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Filter Category
+    function filterCategory(category) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-white/10');
+      });
+      event.target.closest('.filter-btn').classList.add('active', 'bg-white/10');
+      
+      document.querySelectorAll('.concert-card').forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+          card.style.display = 'block';
+          card.classList.add('animate-fade-in');
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+    
+    // Chatbot
+    function toggleChatbot() {
+      const window = document.getElementById('chatbot-window');
+      const chatIcon = document.getElementById('chat-icon');
+      const closeIcon = document.getElementById('close-icon');
+      
+      window.classList.toggle('hidden');
+      chatIcon.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+    }
+    
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      if (!message) return;
+      
+      const messagesDiv = document.getElementById('chat-messages');
+      
+      // User message
+      messagesDiv.innerHTML += `
+        <div class="flex gap-3 justify-end">
+          <div class="glass rounded-2xl rounded-tr-none p-3 max-w-[80%]">
+            <p class="text-sm">${message}</p>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-gray-600 flex-shrink-0 flex items-center justify-center text-sm">👤</div>
+        </div>
+      `;
+      
+      input.value = '';
+      
+      // Bot response
+      setTimeout(() => {
+        const responses = {
+          id: 'Terima kasih atas pertanyaannya! Tim kami akan segera membantu Anda. 😊',
+          en: 'Thank you for your question! Our team will help you shortly. 😊'
+        };
+        
+        messagesDiv.innerHTML += `
+          <div class="flex gap-3">
+            <div class="w-8 h-8 rounded-full gradient-bg flex-shrink-0 flex items-center justify-center text-sm">🎵</div>
+            <div class="glass rounded-2xl rounded-tl-none p-3 max-w-[80%]">
+              <p class="text-sm">${responses[currentLang]}</p>
+            </div>
+          </div>
+        `;
+        
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }, 1000);
+    }
+    
+    function quickChat(topic) {
+      const responses = {
+        tiket: {
+          id: 'Untuk info tiket, silakan kunjungi bagian Konser atau hubungi kami di info@melodia.id 🎫',
+          en: 'For ticket info, please visit the Concerts section or contact us at info@melodia.id 🎫'
+        },
+        event: {
+          id: 'Event terbaru kami adalah New Year\'s Eve Concert pada 31 Desember 2024! 🎉',
+          en: 'Our latest event is New Year\'s Eve Concert on December 31, 2024! 🎉'
+        },
+        lokasi: {
+          id: 'Melodia Arena berlokasi di Jl. Musik Raya No. 123, Jakarta Pusat 📍',
+          en: 'Melodia Arena is located at Jl. Musik Raya No. 123, Central Jakarta 📍'
+        }
+      };
+      
+      const messagesDiv = document.getElementById('chat-messages');
+      messagesDiv.innerHTML += `
+        <div class="flex gap-3">
+          <div class="w-8 h-8 rounded-full gradient-bg flex-shrink-0 flex items-center justify-center text-sm">🎵</div>
+          <div class="glass rounded-2xl rounded-tl-none p-3 max-w-[80%]">
+            <p class="text-sm">${responses[topic][currentLang]}</p>
+          </div>
+        </div>
+      `;
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+    
+    // Booking Modal
+    function openBooking(eventId) {
+      const events = {
+        'rock-revolution': { name: 'Rock Revolution Tour', date: '25 Dec 2024', emoji: '🎸' },
+        'pop-paradise': { name: 'Pop Paradise Festival', date: '28 Dec 2024', emoji: '🎤' },
+        'jazz-night': { name: 'Jazz Night Countdown', date: '31 Dec 2024', emoji: '🎷' },
+        'symphony': { name: 'Symphony Orchestra', date: '10 Jan 2025', emoji: '🎻' },
+        'indie-fest': { name: 'Indie Music Fest', date: '15 Jan 2025', emoji: '🎵' },
+        'new-year': { name: 'New Year\'s Eve Concert', date: '31 Dec 2024', emoji: '🎉' },
+        'workshop': { name: 'Music Production Workshop', date: '15 Jan 2025', emoji: '🎓' }
+      };
+      
+      const event = events[eventId] || events['rock-revolution'];
+      document.getElementById('booking-event-name').textContent = event.name;
+      document.getElementById('booking-event-date').textContent = event.date;
+      document.querySelector('#booking-event-info .text-3xl').textContent = event.emoji;
+      
+      document.getElementById('booking-modal').classList.remove('hidden');
+      document.getElementById('booking-modal').classList.add('flex');
+    }
+    
+    function closeBooking() {
+      document.getElementById('booking-modal').classList.add('hidden');
+      document.getElementById('booking-modal').classList.remove('flex');
+    }
+    
+    function handleBookingSubmit(e) {
+      e.preventDefault();
+      showToast(currentLang === 'id' ? 'Pemesanan berhasil! Cek email Anda.' : 'Booking successful! Check your email.', '✓');
+      closeBooking();
+      document.getElementById('booking-form').reset();
+    }
+    
+    // Update booking total
+    document.getElementById('booking-qty')?.addEventListener('change', updateBookingTotal);
+    document.getElementById('booking-type')?.addEventListener('change', updateBookingTotal);
+    
+    function updateBookingTotal() {
+      const qty = parseInt(document.getElementById('booking-qty').value) || 1;
+      const type = document.getElementById('booking-type').value;
+      const prices = { regular: 500000, vip: 1000000, vvip: 2000000 };
+      const total = qty * prices[type];
+      
+      document.getElementById('booking-subtotal').textContent = `Rp ${total.toLocaleString('id')}`;
+      document.getElementById('booking-total').textContent = `Rp ${total.toLocaleString('id')}`;
+    }
+    
+    // Virtual Tour
+    function openVirtualTour() {
+      document.getElementById('virtual-tour-modal').classList.remove('hidden');
+      document.getElementById('virtual-tour-modal').classList.add('flex');
+    }
+    
+    function closeVirtualTour() {
+      document.getElementById('virtual-tour-modal').classList.add('hidden');
+      document.getElementById('virtual-tour-modal').classList.remove('flex');
+    }
+    
+    // Gallery
+    function openGalleryItem(index) {
+      galleryIndex = index;
+      updateGalleryContent();
+      document.getElementById('gallery-lightbox').classList.remove('hidden');
+      document.getElementById('gallery-lightbox').classList.add('flex');
+    }
+    
+    function closeGallery() {
+      document.getElementById('gallery-lightbox').classList.add('hidden');
+      document.getElementById('gallery-lightbox').classList.remove('flex');
+    }
+    
+    function prevGalleryItem() {
+      galleryIndex = (galleryIndex - 1 + galleryItems.length) % galleryItems.length;
+      updateGalleryContent();
+    }
+    
+    function nextGalleryItem() {
+      galleryIndex = (galleryIndex + 1) % galleryItems.length;
+      updateGalleryContent();
+    }
+    
+    function updateGalleryContent() {
+      const item = galleryItems[galleryIndex];
+      document.querySelector('#gallery-content .aspect-video span').textContent = item.emoji;
+      document.getElementById('gallery-caption').textContent = item.caption;
+    }
+    
+    // Testimonial Carousel
+    function nextTestimonial() {
+      testimonialIndex = (testimonialIndex + 1) % 3;
+      updateTestimonialCarousel();
+    }
+    
+    function prevTestimonial() {
+      testimonialIndex = (testimonialIndex - 1 + 3) % 3;
+      updateTestimonialCarousel();
+    }
+    
+    function goToTestimonial(index) {
+      testimonialIndex = index;
+      updateTestimonialCarousel();
+    }
+    
+    function updateTestimonialCarousel() {
+      const carousel = document.getElementById('testimonial-carousel');
+      carousel.style.transform = `translateX(-${testimonialIndex * 100}%)`;
+      
+      const dots = document.querySelectorAll('#testimonial-dots button');
+      dots.forEach((dot, i) => {
+        if (i === testimonialIndex) {
+          dot.classList.add('gradient-bg');
+          dot.classList.remove('bg-white/30');
+        } else {
+          dot.classList.remove('gradient-bg');
+          dot.classList.add('bg-white/30');
+        }
+      });
+    }
+    
+    // Auto-rotate testimonials
+    setInterval(() => {
+      nextTestimonial();
+    }, 5000);
+    
+    // Rating Stars
+    function setRating(rating) {
+      currentRating = rating;
+      document.getElementById('rating-value').value = rating;
+      
+      document.querySelectorAll('.star-btn').forEach((star, i) => {
+        if (i < rating) {
+          star.classList.add('text-yellow-400');
+          star.classList.remove('text-gray-500');
+        } else {
+          star.classList.remove('text-yellow-400');
+          star.classList.add('text-gray-500');
+        }
+      });
+    }
+    
+    // Form Submissions
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      showToast(currentLang === 'id' ? 'Pesan terkirim! Kami akan segera menghubungi Anda.' : 'Message sent! We will contact you soon.', '✓');
+      document.getElementById('contact-form').reset();
+    }
+    
+    function handleFeedbackSubmit(e) {
+      e.preventDefault();
+      if (currentRating === 0) {
+        showToast(currentLang === 'id' ? 'Silakan beri rating terlebih dahulu.' : 'Please give a rating first.', '⚠️');
+        return;
+      }
+      showToast(currentLang === 'id' ? 'Terima kasih atas penilaian Anda!' : 'Thank you for your feedback!', '✓');
+      document.getElementById('feedback-form').reset();
+      setRating(0);
+    }
+    
+    // Social Share
+    function shareToSocial(platform) {
+      const url = encodeURIComponent(window.location.href);
+      const text = encodeURIComponent('Check out Melodia - The best music platform!');
+      
+      const urls = {
+        facebook: `https://www.facebook.com/sharer/sharer.php?u=${url}`,
+        twitter: `https://twitter.com/intent/tweet?url=${url}&text=${text}`,
+        whatsapp: `https://wa.me/?text=${text}%20${url}`,
+        instagram: '#'
+      };
+      
+      window.open(urls[platform], '_blank', 'noopener,noreferrer');
+      showToast(currentLang === 'id' ? 'Membuka halaman berbagi...' : 'Opening share page...', '🔗');
+    }
+    
+    // Toast Notification
+    function showToast(message, icon = '✓') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      
+      toast.classList.remove('hidden');
+      toast.classList.add('animate-slide-up');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('animate-slide-up');
+      }, 3000);
+    }
+    
+    // Counter Animation
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(counter => {
+        const target = parseInt(counter.dataset.count);
+        const duration = 2000;
+        const step = target / (duration / 16);
+        let current = 0;
+        
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            counter.textContent = target.toLocaleString() + (target === 99 ? '%' : '+');
+            clearInterval(timer);
+          } else {
+            counter.textContent = Math.floor(current).toLocaleString();
+          }
+        }, 16);
+      });
+    }
+    
+    // Intersection Observer for animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-slide-up');
+          entry.target.style.opacity = '1';
+          
+          if (entry.target.querySelector('[data-count]')) {
+            animateCounters();
+          }
+        }
+      });
+    }, { threshold: 0.1 });
+    
+    document.querySelectorAll('[data-animate]').forEach(el => observer.observe(el));
+    
+    // Navbar scroll effect
+    const app = document.getElementById('app');
+    app.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (app.scrollTop > 50) {
+        navbar.classList.add('shadow-lg');
+      } else {
+        navbar.classList.remove('shadow-lg');
+      }
+    });
+    
+    // Initialize
+    updateUI();
+    animateCounters();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c1ee08d04c73fb8',t:'MTc2OTA4MzA4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
